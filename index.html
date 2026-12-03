@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Modul Pembelajaran CKCM Usaha dan Energi</title>
+  <link rel="stylesheet" href="style.css?v=validator-2026-12">
+</head>
+<body>
+<header>
+  <b>◉ MODUL PEMBELAJARAN CKCM</b><span>Usaha dan Energi</span>
+  <button id="home-button">Beranda</button><button id="help-button">Petunjuk</button><button id="teacher-button">Ruang guru</button>
+</header>
+<main id="home">
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Modul digital berbasis CKCM</span>
+      <h1>Usaha dan<br><em>Energi.</em></h1>
+      <p>Bangun keterampilan berpikir kritis melalui eksplorasi, penyelidikan, diskusi berbasis bukti, dan refleksi.</p>
+      <button class="primary" id="resume">Lanjutkan belajar →</button>
+      <p id="summary"></p><progress id="progress" max="64" value="0" aria-label="Halaman selesai"></progress>
+      <p><a class="button" href="modul-revisi.pdf" target="_blank" rel="noopener">Buka PDF revisi ↗</a> <a class="button" href="modul-revisi.pdf" download="Modul-CKCM-Revisi-Validator.pdf">Unduh PDF revisi</a></p>
+    </div>
+    <img src="assets/revisi/1.jpg" alt="Sampul modul Usaha dan Energi berbasis CKCM">
+  </section>
+  <section class="identity"><h2>Identitas siswa</h2>
+    <p>Isi identitas sebelum mengunduh laporan untuk guru.</p>
+    <div class="identity-grid"><label>Nama siswa<input id="student-name" autocomplete="name"></label><label>Kelas<input id="student-class"></label><label>Asal sekolah<input id="student-school" autocomplete="organization"></label></div>
+  </section>
+  <div class="section-heading"><div><h2>Jelajahi modul</h2></div><span>64 halaman</span></div><div id="topics"></div>
+  <section class="quick-links"><h2>LKPD dan latihan berpikir kritis</h2><div id="learning-links"></div></section>
+  <section class="backup">
+    <h2>Jawaban dan cadangan</h2>
+    <p>Jawaban disimpan pada browser dan perangkat ini. Untuk menyerahkan jawaban kepada guru, unduh laporan lalu kirim melalui saluran pengumpulan kelas.</p>
+    <div class="actions"><button class="primary" id="report-home">Unduh laporan jawaban</button><button id="backup-home">Unduh cadangan progres</button><button id="restore-home">Pulihkan cadangan</button></div>
+    <p>Cadangan <strong>.ckcm</strong> digunakan melalui tombol Pulihkan cadangan. Laporan <strong>.html</strong> dapat dibaca dengan browser dan dicetak menjadi PDF.</p>
+    <p id="global-status" role="status" aria-live="polite"></p>
+    <details id="legacy-info" hidden><summary>Jawaban dari versi modul sebelumnya</summary><p id="legacy-summary"></p><button id="legacy-report">Unduh laporan jawaban</button></details>
+  </section>
+</main>
+<main id="reader" hidden>
+  <nav class="reader-nav"><button id="reader-home">Beranda</button><button id="prev-top">← Sebelumnya</button><label>Halaman<select id="jump" aria-label="Pilih halaman"></select></label><button id="next-top">Berikutnya →</button></nav>
+  <h2 id="title"></h2>
+  <div class="tools">
+    <label>Alat<select id="tool"><option value="read">Baca dan isi jawaban</option><option value="text">Ketik catatan</option><option value="draw">Pena</option><option value="mark">Lingkari pilihan</option></select></label>
+    <label>Warna<input type="color" id="color" value="#144ec1"></label>
+    <button id="undo">Urungkan</button><button id="redo">Ulangi</button><button id="erase">Hapus isian terpilih</button>
+    <button id="clear">Kosongkan halaman ini</button><button id="done">Tandai selesai</button>
+  </div>
+  <p>Klik kotak jawaban untuk mengetik. Pilih kotak terlebih dahulu sebelum menekan Hapus isian terpilih. Pena dan lingkaran dapat dibatalkan melalui Urungkan.</p>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="sheet"><img id="page" alt="Halaman modul"><svg id="ink" viewBox="0 0 1000 1415" preserveAspectRatio="none" aria-label="Lapisan pena"></svg><div id="texts"></div></div>
+  <p id="load-error" role="alert" hidden>Halaman belum berhasil dimuat. Periksa koneksi, lalu pilih halaman lagi atau buka PDF revisi.</p>
+  <footer><button id="prev">← Sebelumnya</button><span id="count"></span><button id="next">Berikutnya →</button></footer>
+  <div class="actions"><button id="report-reader">Unduh laporan jawaban</button><button id="print-report">Cetak laporan / Simpan PDF</button><a class="button" href="modul-revisi.pdf" target="_blank" rel="noopener">Buka PDF revisi</a></div>
+</main>
+<main id="teacher" hidden>
+  <button id="teacher-home">← Beranda</button><h1 class="teacher-title">Ruang guru</h1>
+  <p>Siswa menyerahkan laporan jawaban HTML atau cadangan CKCM melalui saluran pengumpulan kelas. Impor berkas yang diterima untuk menelaah jawaban dan membuat rekap pada perangkat ini.</p>
+  <div class="actions"><button id="import-reports" class="primary">Impor laporan siswa</button><button id="teacher-csv">Unduh rekap CSV</button></div>
+  <p id="teacher-status" role="status" aria-live="polite"></p><div id="teacher-list"></div><section id="teacher-detail"></section>
+  <p>Rekap guru disimpan pada browser perangkat guru. Unduh CSV setelah mengimpor laporan sebagai salinan rekap.</p>
+</main>
+<dialog id="help"><h2>Petunjuk penggunaan</h2>
+  <ol><li>Isi nama, kelas, dan sekolah. Pilih bagian modul pada beranda.</li><li>Gunakan Sebelumnya, Berikutnya, Beranda, atau pilihan halaman.</li><li>Klik kotak jawaban lalu ketik. Penanda Tersimpan menunjukkan jawaban telah ditulis pada penyimpanan browser.</li><li>Untuk memperbaiki jawaban, pilih isian lalu gunakan Hapus isian terpilih. Urungkan dan Ulangi membatalkan serta mengembalikan tindakan pada halaman aktif.</li><li>Unduh laporan jawaban untuk dikirim kepada guru. Guru mengimpor laporan melalui Ruang guru.</li><li>Unduh cadangan .ckcm untuk melanjutkan pekerjaan pada perangkat lain. Saat Pulihkan cadangan membuka pemilih berkas, pilih cadangan .ckcm atau .json dari modul ini.</li></ol>
+  <p>Laporan HTML dapat dibuka dengan browser. Gunakan tombol Cetak pada laporan dan pilih Simpan sebagai PDF jika memerlukan PDF berisi jawaban.</p>
+  <p>Jawaban baru diterima guru setelah laporan dikumpulkan. Gunakan perangkat dan browser yang sama selama belajar atau pulihkan cadangan saat berpindah perangkat.</p>
+  <button id="help-close">Mengerti</button>
+</dialog>
+<input id="restore-file" type="file" accept=".ckcm,.json,application/json" hidden>
+<input id="report-files" type="file" accept=".html,.htm,.ckcm,.json" multiple hidden>
+<script src="module-data.js?v=validator-2026-12"></script><script src="app.js?v=validator-2026-12"></script>
+</body></html>
+
