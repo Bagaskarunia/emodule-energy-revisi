@@ -96,6 +96,7 @@ function save() {
   state.updatedAt = new Date().toISOString();
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
+    window.CKCMCloud?.queue(state);
     message('✓ Tersimpan di perangkat ini pukul ' + new Date().toLocaleTimeString('id-ID'));
     return true;
   } catch { message('Belum tersimpan pada perangkat. Segera unduh laporan atau cadangan progres.', true); return false; }
@@ -274,6 +275,88 @@ function reportHTML(report) {
   const payload = JSON.stringify(report).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Jawaban CKCM</title><style>body{font:16px/1.6 Arial,sans-serif;max-width:850px;margin:32px auto;padding:24px;color:#16384b}h1{font-size:27px}h2{font-size:21px;margin-top:30px}h3{font-size:16px}section{border-top:1px solid #bbb;margin-top:24px}.answer-text{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f3f8fb}button{padding:12px;font:inherit}@media print{button{display:none}body{margin:0;padding:0}.answer-text{background:white}h2,h3{break-after:avoid}}</style><h1>Laporan Jawaban Usaha dan Energi</h1><p>Nama ${escapeHTML(report.student.name)}<br>Kelas ${escapeHTML(report.student.className)}<br>Sekolah ${escapeHTML(report.student.school)}<br>Waktu laporan ${escapeHTML(new Date(report.updatedAt || Date.now()).toLocaleString('id-ID'))}</p><button onclick="window.print()">Cetak / Simpan sebagai PDF</button>${answerSections(report)}<script type="application/json" id="ckcm-data">${payload}</script></html>`;
 }
+let fullExportRunning = false;
+
+function fullModulePage(page, entry, background) {
+  const current = entry || emptyPage();
+  const answers = page.fields.map(field => ({ ...field, value: current.fields[field.id] || '', label: field.label }));
+  const notes = current.texts.map((text, index) => ({ ...text, label: `Catatan ${index + 1}` }));
+  const boxes = [...answers, ...notes].filter(item => item.value.trim()).map(item =>
+    `<div class="module-answer" data-page="${page.number}" data-label="${escapeHTML(item.label)}" style="left:${item.x}%;top:${item.y}%;width:${item.w}%;height:${item.h}%">${escapeHTML(item.value)}</div>`).join('');
+  const strokes = current.strokes.map(item => makeStroke(item).outerHTML).join('');
+  return `<section class="module-page" aria-label="Halaman ${page.number}"><img class="module-background" src="${background}" alt="${escapeHTML(page.title)}">${boxes}<svg class="module-ink" viewBox="0 0 1000 1415" preserveAspectRatio="none" aria-label="Anotasi halaman ${page.number}">${strokes}</svg></section>`;
+}
+
+function fullModuleHTML(report, backgrounds) {
+  if (backgrounds.length !== moduleData.pages.length || backgrounds.some(value => !value)) throw new Error('Seluruh halaman modul harus tersedia sebelum diunduh.');
+  const payload = JSON.stringify(report).replace(/</g, '\\u003c');
+  const identity = `<p>Nama ${escapeHTML(report.student.name)}<br>Kelas ${escapeHTML(report.student.className)}<br>Sekolah ${escapeHTML(report.student.school)}</p>`;
+  const pages = moduleData.pages.map((page, index) => fullModulePage(page, report.pages[page.number], backgrounds[index])).join('');
+  const legacy = report.legacy ? `<div class="legacy-answers"><h2>Arsip jawaban versi sebelumnya</h2>${answerSections({ pages: {}, legacy: report.legacy })}</div>` : '';
+  return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modul Lengkap dan Semua Jawaban CKCM</title><style>
+*{box-sizing:border-box}body{margin:0;background:#e8ece8;color:#173b36;font:16px/1.5 Arial,sans-serif}.report-header{max-width:900px;margin:24px auto;padding:24px;background:white}.report-header h1{font-size:25px}.report-header button{padding:12px 18px;font:inherit;cursor:pointer}.module-page{position:relative;width:210mm;height:297mm;overflow:hidden;background:white;margin:16px auto;break-after:page;page-break-after:always}.module-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.module-answer{position:absolute;z-index:2;background:#fffef3;color:#124398;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.25 Arial,sans-serif;padding:3px;overflow:hidden;border:1px solid #74acc0}.module-ink{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.overflow-answers,.legacy-answers{width:210mm;margin:16px auto;padding:18mm;background:white;overflow-wrap:anywhere}.overflow-answers p,.legacy-answers p{white-space:pre-wrap}.overflow-answers:empty{display:none}.overflow-answers section{break-inside:avoid}.legacy-answers svg{max-width:100%}@page{size:A4;margin:0}@media print{body{background:white}.report-header{width:210mm;height:297mm;margin:0;padding:24mm;break-after:page;page-break-after:always}.report-header button,.report-help{display:none}.module-page{margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.overflow-answers,.legacy-answers{margin:0}.module-page:last-child{break-after:auto;page-break-after:auto}}
+</style></head><body><header class="report-header"><h1>Modul Lengkap dan Semua Jawaban</h1>${identity}<p>${moduleData.total} halaman modul beserta jawaban, catatan, coretan, dan pilihan yang dilingkari.</p><p class="report-help">Berkas ini dapat dibuka tanpa internet. Pilih Cetak / Simpan PDF untuk menyimpan seluruh modul dalam satu PDF. Jika browser menambahkan margin, pilih ukuran A4 dan margin Tidak ada.</p><button onclick="window.print()">Cetak / Simpan PDF</button></header><main>${pages}</main><div id="overflow-answers" class="overflow-answers"></div>${legacy}<script type="application/json" id="ckcm-data">${payload}</script><script>
+function fitAnswers(){const extra=document.getElementById('overflow-answers');extra.replaceChildren();for(const box of document.querySelectorAll('.module-answer')){let size=14;box.style.fontSize=size+'px';while((box.scrollHeight>box.clientHeight||box.scrollWidth>box.clientWidth)&&size>9){size-=.5;box.style.fontSize=size+'px'}if(box.scrollHeight>box.clientHeight||box.scrollWidth>box.clientWidth){if(!extra.children.length){const title=document.createElement('h2');title.textContent='Lanjutan jawaban panjang';extra.append(title)}const section=document.createElement('section');const heading=document.createElement('h3');heading.textContent='Halaman '+box.dataset.page+' — '+box.dataset.label;const text=document.createElement('p');text.textContent=box.textContent;section.append(heading,text);extra.append(section)}}}window.addEventListener('load',fitAnswers);window.addEventListener('beforeprint',fitAnswers);
+</script></body></html>`;
+}
+
+async function readModuleBackground(page) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  let blob;
+  try {
+    const response = await fetch(`assets/revisi/${page.number}.jpg`, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Halaman ${page.number} belum berhasil dimuat.`);
+    blob = await response.blob();
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (!blob.type.startsWith('image/')) throw new Error(`Berkas halaman ${page.number} bukan gambar yang valid.`);
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error(`Halaman ${page.number} belum berhasil dibaca.`));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function exportFullModule(print = false) {
+  if (fullExportRunning) return;
+  save();
+  if (!state.student.name.trim() || !state.student.className.trim() || !state.student.school.trim()) {
+    home(); $('student-name').focus(); message('Lengkapi nama, kelas, dan sekolah sebelum mengunduh modul lengkap.', true); return;
+  }
+  const report = clone(state);
+  const printWindow = print ? window.open('', '_blank') : null;
+  if (print && !printWindow) { message('Izinkan jendela laporan atau gunakan Unduh Semua Jawaban.', true); return; }
+  if (printWindow) printWindow.document.body.textContent = 'Menyiapkan seluruh halaman modul dan jawaban. Mohon tunggu.';
+  fullExportRunning = true;
+  const controls = ['report-home', 'report-reader', 'legacy-report', 'print-report'].map($);
+  controls.forEach(button => { button.disabled = true; });
+  try {
+    const backgrounds = [];
+    for (let first = 0; first < moduleData.pages.length; first += 4) {
+      const batch = moduleData.pages.slice(first, first + 4);
+      backgrounds.push(...await Promise.all(batch.map(readModuleBackground)));
+      message(`Menyiapkan modul lengkap: ${backgrounds.length} dari ${moduleData.total} halaman.`);
+    }
+    const html = fullModuleHTML(report, backgrounds);
+    if (printWindow && !printWindow.closed) {
+      printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
+      message('Seluruh modul dan jawaban sudah dibuka. Pilih Cetak / Simpan PDF pada laporan.');
+    } else {
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `Modul-Lengkap-Jawaban-${safeFilename(report.student.name)}.html`);
+      message('Modul lengkap beserta seluruh jawaban diunduh dalam satu berkas. Buka berkas lalu pilih Cetak / Simpan PDF.');
+    }
+  } catch (error) {
+    if (printWindow && !printWindow.closed) printWindow.document.body.textContent = 'Modul belum berhasil disiapkan. Kembali ke modul dan coba lagi setelah koneksi tersedia.';
+    message(`${error.message} Unduhan modul lengkap belum dibuat. Periksa koneksi lalu coba lagi.`, true);
+  } finally {
+    fullExportRunning = false;
+    controls.forEach(button => { button.disabled = false; });
+  }
+}
+
 function exportReport(print = false) {
   save();
   if (!state.student.name.trim() || !state.student.className.trim() || !state.student.school.trim()) {
@@ -361,8 +444,8 @@ $('clear').onclick = () => {
   snapshot(); const done = data().done; state.pages[number] = emptyPage(); data().done = done; selected = null; save(); renderAnswers();
 };
 $('done').onclick = () => { snapshot(); data().done = !data().done; save(); renderAnswers(); };
-for (const id of ['report-home', 'report-reader', 'legacy-report']) $(id).onclick = () => exportReport();
-$('print-report').onclick = () => exportReport(true);
+for (const id of ['report-home', 'report-reader', 'legacy-report']) $(id).onclick = () => exportFullModule();
+$('print-report').onclick = () => exportFullModule(true);
 $('backup-home').onclick = backup; $('restore-home').onclick = () => $('restore-file').click();
 $('restore-file').onchange = () => { if ($('restore-file').files[0]) restore($('restore-file').files[0]); };
 $('import-reports').onclick = () => $('report-files').click();
