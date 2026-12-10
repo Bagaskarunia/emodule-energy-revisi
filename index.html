@@ -24,14 +24,14 @@
     <img src="assets/revisi/1.jpg" alt="Sampul modul Usaha dan Energi berbasis CKCM">
   </section>
   <section class="identity"><h2>Identitas siswa</h2>
-    <p>Isi identitas sebelum mengunduh laporan untuk guru.</p>
-    <div class="identity-grid"><label>Nama siswa<input id="student-name" autocomplete="name"></label><label>Kelas<input id="student-class"></label><label>Asal sekolah<input id="student-school" autocomplete="organization"></label></div>
+    <p>Isi nama, kelas, dan sekolah. Jawaban serta anotasi dicadangkan ke database guru ketika modul terbuka dan internet tersedia.</p>
+    <div class="identity-grid"><label>Nama siswa<input id="student-name" maxlength="150" autocomplete="name"></label><label>Kelas<input id="student-class" maxlength="80"></label><label>Asal sekolah<input id="student-school" maxlength="200" autocomplete="organization"></label></div>
   </section>
   <div class="section-heading"><div><h2>Jelajahi modul</h2></div><span>64 halaman</span></div><div id="topics"></div>
   <section class="quick-links"><h2>LKPD dan latihan berpikir kritis</h2><div id="learning-links"></div></section>
   <section class="backup">
     <h2>Jawaban dan cadangan</h2>
-    <p>Jawaban disimpan pada browser dan perangkat ini. Untuk menyerahkan jawaban kepada guru, unduh laporan lalu kirim melalui saluran pengumpulan kelas.</p>
+    <p>Jawaban tersimpan di perangkat dan dicadangkan otomatis ke database guru setelah jeda pengeditan. Periksa status Cadangan online tersimpan sebelum menutup modul. Unduh Semua Jawaban untuk menyimpan satu berkas berisi seluruh halaman beserta hasil pengerjaan.</p>
     <div class="actions"><button class="primary" id="report-home">Unduh Semua Jawaban</button><button id="backup-home">Unduh cadangan progres</button><button id="restore-home">Pulihkan cadangan</button></div>
     <p>Cadangan <strong>.ckcm</strong> digunakan melalui tombol Pulihkan cadangan. Modul lengkap <strong>.html</strong> memuat semua halaman dan jawaban, dapat dibuka tanpa internet, dan dicetak menjadi satu PDF.</p>
     <p id="global-status" role="status" aria-live="polite"></p>
@@ -56,15 +56,16 @@
 </main>
 <main id="teacher" hidden>
   <button id="teacher-home">← Beranda</button><h1 class="teacher-title">Ruang guru</h1>
-  <p>Siswa menyerahkan laporan jawaban HTML atau cadangan CKCM melalui saluran pengumpulan kelas. Impor berkas yang diterima untuk menelaah jawaban dan membuat rekap pada perangkat ini.</p>
+  <p>Cadangan online siswa tersedia pada database privat guru. Untuk menelaah laporan lengkap di sini, impor berkas HTML atau cadangan CKCM yang dikumpulkan siswa.</p>
+  <p><a href="https://docs.google.com/spreadsheets/d/1utrY0QWkO0UCFBlD5v9spHrW5_4rEKX_yn6QckMfyuI/edit" target="_blank" rel="noopener">Buka database guru ↗</a> — memerlukan akun guru yang memiliki akses.</p>
   <div class="actions"><button id="import-reports" class="primary">Impor laporan siswa</button><button id="teacher-csv">Unduh rekap CSV</button></div>
   <p id="teacher-status" role="status" aria-live="polite"></p><div id="teacher-list"></div><section id="teacher-detail"></section>
   <p>Rekap guru disimpan pada browser perangkat guru. Unduh CSV setelah mengimpor laporan sebagai salinan rekap.</p>
 </main>
 <dialog id="help"><h2>Petunjuk penggunaan</h2>
-  <ol><li>Isi nama, kelas, dan sekolah. Pilih bagian modul pada beranda.</li><li>Gunakan Sebelumnya, Berikutnya, Beranda, atau pilihan halaman.</li><li>Klik kotak jawaban lalu ketik. Penanda Tersimpan menunjukkan jawaban telah ditulis pada penyimpanan browser.</li><li>Untuk memperbaiki jawaban, pilih isian lalu gunakan Hapus isian terpilih. Urungkan dan Ulangi membatalkan serta mengembalikan tindakan pada halaman aktif.</li><li>Unduh Semua Jawaban untuk dikirim kepada guru. Guru mengimpor laporan melalui Ruang guru.</li><li>Unduh cadangan .ckcm untuk melanjutkan pekerjaan pada perangkat lain. Saat Pulihkan cadangan membuka pemilih berkas, pilih cadangan .ckcm atau .json dari modul ini.</li></ol>
+  <ol><li>Isi nama, kelas, dan sekolah. Pilih bagian modul pada beranda.</li><li>Gunakan Sebelumnya, Berikutnya, Beranda, atau pilihan halaman.</li><li>Klik kotak jawaban lalu ketik. Status Tersimpan di perangkat menunjukkan salinan lokal. Status Cadangan online tersimpan menunjukkan server telah menerima cadangan. Pengiriman dilakukan setelah jeda pengeditan ketika internet tersedia.</li><li>Untuk memperbaiki jawaban, pilih isian lalu gunakan Hapus isian terpilih. Urungkan dan Ulangi membatalkan serta mengembalikan tindakan pada halaman aktif.</li><li>Pilih Unduh Semua Jawaban untuk menyimpan seluruh 64 halaman beserta jawaban dan anotasi dalam satu HTML. Guru dapat mengimpor berkas itu melalui Ruang guru.</li><li>Unduh cadangan .ckcm untuk melanjutkan pekerjaan pada perangkat lain. Saat Pulihkan cadangan membuka pemilih berkas, pilih cadangan .ckcm atau .json dari modul ini.</li></ol>
   <p>Laporan HTML dapat dibuka dengan browser. Gunakan tombol Cetak pada laporan dan pilih Simpan sebagai PDF jika memerlukan PDF berisi jawaban.</p>
-  <p>Jawaban baru diterima guru setelah laporan dikumpulkan. Gunakan perangkat dan browser yang sama selama belajar atau pulihkan cadangan saat berpindah perangkat.</p>
+  <p>Cadangan online mengirim identitas, jawaban, anotasi, dan kemajuan ke database privat guru. Saat offline, jawaban tetap tersimpan di perangkat. Buka kembali modul dengan internet untuk melanjutkan pengiriman. Gunakan perangkat dan browser yang sama selama belajar atau pulihkan cadangan saat berpindah perangkat.</p>
   <button id="help-close">Mengerti</button>
 </dialog>
 <input id="restore-file" type="file" accept=".ckcm,.json,application/json" hidden>
